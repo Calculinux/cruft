@@ -678,6 +678,14 @@ void statusbar_render(struct framebuffer_t *fb, struct terminal_t *term)
 	sb_last = now;
 	sb_dirty = 0;
 
+	/* The C library caches the zone after the first conversion, so a
+	 * live `timedatectl set-timezone` (which replaces /etc/localtime)
+	 * would otherwise only reach the clock on restart. tzset()
+	 * re-checks the zone source; glibc stats /etc/localtime and
+	 * re-parses only when the inode or mtime moved, so the
+	 * once-per-second cost is one stat. */
+	tzset();
+
 	statusbar_poll_now(&st, now);
 	st.title = term->win_title;
 	sb_build_items(&st, sb_seg, sb_h12, sb_ascii, &draw);

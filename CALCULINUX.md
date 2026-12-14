@@ -115,7 +115,9 @@ wifi stair + battery right. `term_init` shrinks the grid by
 - Data: sysfs `power_supply`/`net` (`operstate`) and the Level column of
   `/proc/net/wireless` for the signal dBm (see the TODO(signal) in
   `status.c` before revisiting nl80211), polled once per second; the
-  strip repaints only when the rendered content changes.
+  strip repaints only when the rendered content changes. The clock
+  re-checks the zone with `tzset()` on each tick, so a live
+  `timedatectl set-timezone` reaches it without restarting cruft.
 - Window title: the parser (`osc_sequence` in `parse.h`) captures the
   foreground program's window title (OSC 0/2 — the channel xterm-style
   emulators show in their title bars; mode 1, icon only, has no home

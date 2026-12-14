@@ -1326,6 +1326,38 @@ int main(void)
 							first_bad / M_W, first_bad % M_W, mism);
 				}
 
+				/* Q1b: the clock follows a live timezone change.
+				 * statusbar_render must re-read TZ on its tick (no
+				 * restart); without tzset() the second render keeps
+				 * the zone cached by the first localtime call.
+				 * Compare the formatted clock, not pixels: the tiny
+				 * test font maps every glyph to one solid block. */
+				{
+					char t1[12], t2[12];
+					const char *e = getenv("TZ");
+					char *old_tz = e ? strdup(e) : NULL;
+					time_t probe = time(NULL);
+
+					setenv("TZ", "UTC0", 1);
+					statusbar_invalidate();
+					refresh(&fbq, &term);
+					sb_fmt_time(probe, 0, t1);
+					setenv("TZ", "UTC-11", 1); /* 11h east */
+					statusbar_invalidate();
+					refresh(&fbq, &term);
+					sb_fmt_time(probe, 0, t2);
+					expect(strcmp(t1, t2) != 0,
+						"Q1b clock reloads on TZ change");
+					if (old_tz) {
+						setenv("TZ", old_tz, 1);
+						free(old_tz);
+					} else {
+						unsetenv("TZ");
+					}
+					tzset(); /* restore the cached zone */
+					statusbar_invalidate();
+				}
+
 				/* Q2: sixel blit shifted down by oy */
 				m_fill(qfp, 0xCDCDCDCDu, M_W * M_H);
 				{

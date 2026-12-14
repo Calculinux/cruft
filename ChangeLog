@@ -220,3 +220,11 @@ $ make yaft
 	values are skipped with a warning (the console never dies
 	on a bad config line)
 -	selftest section V: grammar, validity, environment precedence
+
+## 2026-12-14
+-	version 0.3.2
+-	statusbar: reload the time zone once per second (tzset in
+	statusbar_render) so a live timedatectl set-timezone / replaced
+	/etc/localtime reaches the clock without restarting cruft
+-	selftest Q1b: the clock follows a live TZ change through the
+	real refresh/render path
